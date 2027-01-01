@@ -57,12 +57,12 @@ Only the tests need [libtest](https://github.com/adrian-tech-enthusiast/libtest)
 
 The newest version is on the
 [releases page](https://github.com/adrian-tech-enthusiast/liblogisticregression/releases). These
-commands install version 1.0.0:
+commands install version 1.0.1:
 
 1. Install liballocator and libmatrixmath, and then download the library and its two headers:
 
    ```bash
-   VERSION=v1.0.0
+   VERSION=v1.0.1
    sudo curl -fL https://github.com/adrian-tech-enthusiast/liblogisticregression/releases/download/$VERSION/liblogisticregression.so.1 -o /usr/local/lib/liblogisticregression.so.1
    sudo ln -sf liblogisticregression.so.1 /usr/local/lib/liblogisticregression.so
    for header in logistic_regression logistic_regression_status_codes; do
