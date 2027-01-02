@@ -76,7 +76,7 @@ enum logistic_regression_status logistic_regression_internal_check_rows(const st
   const struct logistic_regression_settings *settings = &model->settings;
   size_t row_size = settings->items_per_row * settings->weight_count;
   size_t value_count = allocator_size_multiply(rows->row_count, row_size);
-  if (value_count > SIZE_MAX / sizeof(double)) {
+  if (!allocator_is_possible(value_count, sizeof(*rows->items))) {
     return LOGISTIC_REGRESSION_TOO_LARGE;
   }
   for (size_t row = 0; row < rows->row_count; row++) {

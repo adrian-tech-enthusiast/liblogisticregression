@@ -100,9 +100,11 @@ static const struct settings_test settings_tests[] = {
   {"a tolerance below 0", {LOGISTIC_REGRESSION_YES_OR_NO, 3, 1, 1, 0.1, 50, -1e-10}, LOGISTIC_REGRESSION_BAD_ARGUMENT},
   {"a tolerance that is NaN", {LOGISTIC_REGRESSION_YES_OR_NO, 3, 1, 1, 0.1, 50, NAN}, LOGISTIC_REGRESSION_BAD_ARGUMENT},
   {"an infinite tolerance", {LOGISTIC_REGRESSION_YES_OR_NO, 3, 1, 1, 0.1, 50, INFINITY}, LOGISTIC_REGRESSION_BAD_ARGUMENT},
-  {"a Hessian with more numbers than a size can say", {LOGISTIC_REGRESSION_YES_OR_NO, SIZE_MAX / 2, 1, 1, 0.1, 50, 1e-10}, LOGISTIC_REGRESSION_TOO_LARGE},
-  {"a Hessian with more bytes than a size can say", {LOGISTIC_REGRESSION_YES_OR_NO, (size_t)1 << 31, 1, 1, 0.1, 50, 1e-10}, LOGISTIC_REGRESSION_TOO_LARGE},
-  {"a row with more bytes than a size can say", {LOGISTIC_REGRESSION_ONE_OF_SEVERAL, 3, SIZE_MAX / 16, 1, 0.1, 50, 1e-10}, LOGISTIC_REGRESSION_TOO_LARGE},
+  {"a Hessian whose number of places doesn't fit into a size", {LOGISTIC_REGRESSION_YES_OR_NO, SIZE_MAX / 2, 1, 1, 0.1, 50, 1e-10}, LOGISTIC_REGRESSION_TOO_LARGE},
+  {"a number of weights that went below 0", {LOGISTIC_REGRESSION_YES_OR_NO, (size_t)(3 - 4), 1, 1, 0.1, 50, 1e-10}, LOGISTIC_REGRESSION_TOO_LARGE},
+  {"a number of items that went below 0", {LOGISTIC_REGRESSION_ONE_OF_SEVERAL, 3, (size_t)(3 - 4), 1, 0.1, 50, 1e-10}, LOGISTIC_REGRESSION_TOO_LARGE},
+  {"a Hessian with more bytes than an array can have", {LOGISTIC_REGRESSION_YES_OR_NO, (size_t)1 << 30, 1, 1, 0.1, 50, 1e-10}, LOGISTIC_REGRESSION_TOO_LARGE},
+  {"a row with more bytes than an array can have", {LOGISTIC_REGRESSION_ONE_OF_SEVERAL, 3, (size_t)PTRDIFF_MAX / 16, 1, 0.1, 50, 1e-10}, LOGISTIC_REGRESSION_TOO_LARGE},
 };
 
 /**
@@ -344,7 +346,8 @@ static size_t check_rows(const struct rows_test *test) {
 }
 
 /**
- * Check rows that aren't there, and more rows than memory can have.
+ * Check rows that aren't there, a number of rows that went below 0, and one whose product with the
+ * weights wraps around and looks small.
  *
  * @return size_t
  *   How many checks failed.
@@ -358,12 +361,13 @@ static size_t check_missing_rows(void) {
     {.items = NULL, .labels = rows.labels, .row_count = ROW_COUNT},
     {.items = rows.items, .labels = NULL, .row_count = ROW_COUNT},
     {.items = rows.items, .labels = rows.labels, .row_count = 0},
-    {.items = rows.items, .labels = rows.labels, .row_count = SIZE_MAX / 16},
+    {.items = rows.items, .labels = rows.labels, .row_count = (size_t)(3 - 4)},
+    {.items = rows.items, .labels = rows.labels, .row_count = (SIZE_MAX / WEIGHT_COUNT) + 1},
   };
   bool is_right = (model != NULL && are_refused(model, NULL, LOGISTIC_REGRESSION_BAD_ARGUMENT, SIZE_MAX));
   for (size_t i = 0; i < sizeof(wrong_rows) / sizeof(wrong_rows[0]); i++) {
     enum logistic_regression_status set = logistic_regression_set_weights(model, weights);
-    enum logistic_regression_status expected = (i == 3) ? LOGISTIC_REGRESSION_TOO_LARGE : LOGISTIC_REGRESSION_BAD_ARGUMENT;
+    enum logistic_regression_status expected = (i >= 3) ? LOGISTIC_REGRESSION_TOO_LARGE : LOGISTIC_REGRESSION_BAD_ARGUMENT;
     is_right = is_right && set == LOGISTIC_REGRESSION_OK && are_refused(model, &wrong_rows[i], expected, SIZE_MAX);
   }
   logistic_regression_destroy(&model);
@@ -371,20 +375,20 @@ static size_t check_missing_rows(void) {
 }
 
 /**
- * Check the largest counts that have a size, and the ones behind them. A wrong first label ends the
- * look at the rows before it leaves their arrays.
+ * Check the largest counts that an array can have, and the ones behind them. A wrong first label
+ * ends the look at the rows before it leaves their arrays.
  *
  * @return size_t
  *   How many checks failed.
  */
 static size_t check_largest_counts(void) {
-  size_t largest_count = SIZE_MAX / sizeof(double);
+  size_t largest_count = (size_t)PTRDIFF_MAX / sizeof(double);
   struct logistic_regression_settings settings = make_settings(LOGISTIC_REGRESSION_ONE_OF_SEVERAL, 1, largest_count, 0.1);
   enum logistic_regression_status largest = logistic_regression_check_settings(&settings);
   settings.items_per_row++;
   enum logistic_regression_status larger = logistic_regression_check_settings(&settings);
   bool is_right = (largest == LOGISTIC_REGRESSION_OK && larger == LOGISTIC_REGRESSION_TOO_LARGE);
-  size_t failure_count = unit_test_report("the items of a row", "may be as many as have a size, and no more", is_right);
+  size_t failure_count = unit_test_report("the items of a row", "may be as many as an array can have, and no more", is_right);
 
   settings = make_settings(LOGISTIC_REGRESSION_YES_OR_NO, 1, 1, 0.1);
   struct logistic_regression *model = NULL;
@@ -397,7 +401,7 @@ static size_t check_largest_counts(void) {
   larger = logistic_regression_fit(model, &rows, NULL);
   logistic_regression_destroy(&model);
   is_right = (created == LOGISTIC_REGRESSION_OK && largest == LOGISTIC_REGRESSION_BAD_LABEL && larger == LOGISTIC_REGRESSION_TOO_LARGE);
-  return failure_count + unit_test_report("the rows", "may be as many as have a size, and no more", is_right);
+  return failure_count + unit_test_report("the rows", "may be as many as an array can have, and no more", is_right);
 }
 
 /**
