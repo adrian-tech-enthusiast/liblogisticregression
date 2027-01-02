@@ -1,11 +1,11 @@
 # The libraries this one needs, in dependency order: name, tag, and public or private. libnum,
 # libactivation and libloss only give functions of their headers.
-libnum v2.2.0 public
-liballocator next public
-libactivation v4.0.1 public
-libloss v3.0.0 public
-libmatrixmath v5.1.2 public
-libparameter v1.0.1 public tests
-libprng v4.1.0 public tests
-libgradientcheck v1.1.1 public tests
-libtest v4.0.2 public tests
+libnum v2.2.1 public
+liballocator v4.3.0 public
+libactivation v4.1.0 public
+libloss v3.1.0 public
+libmatrixmath v5.1.3 public
+libparameter v1.0.3 public tests
+libprng v4.1.1 public tests
+libgradientcheck v1.1.2 public tests
+libtest v4.0.3 public tests

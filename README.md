@@ -36,17 +36,17 @@ You need a C compiler, such as `gcc` or `clang`. These two libraries come first:
 
 | Library | Version | What it does here |
 |---|---|---|
-| [liballocator](https://github.com/adrian-tech-enthusiast/liballocator#installation) | [4.2.2](https://github.com/adrian-tech-enthusiast/liballocator/releases/tag/v4.2.2) or later | gives the memory of a model |
-| [libmatrixmath](https://github.com/adrian-tech-enthusiast/libmatrixmath#installation) | [5.1.2](https://github.com/adrian-tech-enthusiast/libmatrixmath/releases/tag/v5.1.2) or later | adds up the products of the rows, and solves the equations of a step |
+| [liballocator](https://github.com/adrian-tech-enthusiast/liballocator#installation) | [4.3.0](https://github.com/adrian-tech-enthusiast/liballocator/releases/tag/v4.3.0) or later | gives the memory of a model |
+| [libmatrixmath](https://github.com/adrian-tech-enthusiast/libmatrixmath#installation) | [5.1.3](https://github.com/adrian-tech-enthusiast/libmatrixmath/releases/tag/v5.1.3) or later | adds up the products of the rows, and solves the equations of a step |
 
 The build also needs these three, of which it takes only headers. `.github/build.sh` fetches them. A
 program that uses liblogisticregression doesn't need them:
 
 | Library | Version | What it does here |
 |---|---|---|
-| [libnum](https://github.com/adrian-tech-enthusiast/libnum#installation) | [2.2.0](https://github.com/adrian-tech-enthusiast/libnum/releases/tag/v2.2.0) or later | adds up products, and answers small questions about numbers |
-| [libactivation](https://github.com/adrian-tech-enthusiast/libactivation#installation) | [4.0.1](https://github.com/adrian-tech-enthusiast/libactivation/releases/tag/v4.0.1) or later | has the sigmoid and the softmax |
-| [libloss](https://github.com/adrian-tech-enthusiast/libloss#installation) | [3.0.0](https://github.com/adrian-tech-enthusiast/libloss/releases/tag/v3.0.0) or later | has the loss of a row |
+| [libnum](https://github.com/adrian-tech-enthusiast/libnum#installation) | [2.2.1](https://github.com/adrian-tech-enthusiast/libnum/releases/tag/v2.2.1) or later | adds up products, and answers small questions about numbers |
+| [libactivation](https://github.com/adrian-tech-enthusiast/libactivation#installation) | [4.1.0](https://github.com/adrian-tech-enthusiast/libactivation/releases/tag/v4.1.0) or later | has the sigmoid and the softmax |
+| [libloss](https://github.com/adrian-tech-enthusiast/libloss#installation) | [3.1.0](https://github.com/adrian-tech-enthusiast/libloss/releases/tag/v3.1.0) or later | has the loss of a row |
 
 Only the tests need [libtest](https://github.com/adrian-tech-enthusiast/libtest),
 [libgradientcheck](https://github.com/adrian-tech-enthusiast/libgradientcheck),
@@ -57,12 +57,12 @@ Only the tests need [libtest](https://github.com/adrian-tech-enthusiast/libtest)
 
 The newest version is on the
 [releases page](https://github.com/adrian-tech-enthusiast/liblogisticregression/releases). These
-commands install version 1.0.2:
+commands install version 1.0.3:
 
 1. Install liballocator and libmatrixmath, and then download the library and its two headers:
 
    ```bash
-   VERSION=v1.0.2
+   VERSION=v1.0.3
    sudo curl -fL https://github.com/adrian-tech-enthusiast/liblogisticregression/releases/download/$VERSION/liblogisticregression.so.1 -o /usr/local/lib/liblogisticregression.so.1
    sudo ln -sf liblogisticregression.so.1 /usr/local/lib/liblogisticregression.so
    for header in logistic_regression logistic_regression_status_codes; do
