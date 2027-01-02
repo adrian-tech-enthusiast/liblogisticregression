@@ -32,8 +32,8 @@ enum logistic_regression_status {
   LOGISTIC_REGRESSION_OK = 0,
 
   /**
-   * The call is wrong: a pointer is NULL, a count is 0, the settings don't fit together, or the
-   * probabilities would overwrite the items.
+   * The call is wrong: a pointer is NULL, a count is 0, the settings don't fit together, or a
+   * place for an answer shares memory with the rows.
    */
   LOGISTIC_REGRESSION_BAD_ARGUMENT = 1,
 
