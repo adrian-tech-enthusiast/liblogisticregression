@@ -154,7 +154,7 @@ int main(void) {
   logistic_regression_destroy(&model);
   if (status != LOGISTIC_REGRESSION_OK) {
     const char *reason = logistic_regression_status_text(status);
-    fprintf(stderr, "%s\n", reason);
+    fprintf(stderr, "Error: %s\n", reason);
     return EXIT_FAILURE;
   }
   return EXIT_SUCCESS;
@@ -226,7 +226,12 @@ int main(void) {
     status = learn(model);
   }
   logistic_regression_destroy(&model);
-  return (status == LOGISTIC_REGRESSION_OK) ? EXIT_SUCCESS : EXIT_FAILURE;
+  if (status != LOGISTIC_REGRESSION_OK) {
+    const char *reason = logistic_regression_status_text(status);
+    fprintf(stderr, "Error: %s\n", reason);
+    return EXIT_FAILURE;
+  }
+  return EXIT_SUCCESS;
 }
 ```
 
