@@ -26,7 +26,7 @@ const char* logistic_regression_status_text(enum logistic_regression_status stat
     case LOGISTIC_REGRESSION_OK:
       return "It worked.";
     case LOGISTIC_REGRESSION_BAD_ARGUMENT:
-      return "The call is wrong: a pointer is NULL, a count is 0, the settings don't fit together, or the probabilities would overwrite the items.";
+      return "The call is wrong: a pointer is NULL, a count is 0, the settings don't fit together, or a place for an answer shares memory with the rows.";
     case LOGISTIC_REGRESSION_NO_MEMORY:
       return "There is not enough memory for the model.";
     case LOGISTIC_REGRESSION_TOO_LARGE:
