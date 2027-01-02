@@ -57,7 +57,7 @@ static const struct status_test status_tests[] = {
   {"the sentence for LOGISTIC_REGRESSION_OK", LOGISTIC_REGRESSION_OK, "It worked."},
   {"the sentence for LOGISTIC_REGRESSION_BAD_ARGUMENT", LOGISTIC_REGRESSION_BAD_ARGUMENT, "The call is wrong: a pointer is NULL, a count is 0, the settings don't fit together, or a place for an answer shares memory with the rows."},
   {"the sentence for LOGISTIC_REGRESSION_NO_MEMORY", LOGISTIC_REGRESSION_NO_MEMORY, "There is not enough memory."},
-  {"the sentence for LOGISTIC_REGRESSION_TOO_LARGE", LOGISTIC_REGRESSION_TOO_LARGE, "The model or its rows need more memory than a size can say."},
+  {"the sentence for LOGISTIC_REGRESSION_TOO_LARGE", LOGISTIC_REGRESSION_TOO_LARGE, "A count is too large: no array can have all the numbers of the model or of its rows."},
   {"the sentence for LOGISTIC_REGRESSION_NOT_FINITE", LOGISTIC_REGRESSION_NOT_FINITE, "An item or a weight is NaN or infinite."},
   {"the sentence for LOGISTIC_REGRESSION_BAD_LABEL", LOGISTIC_REGRESSION_BAD_LABEL, "A label is neither 0 nor 1."},
   {"the sentence for LOGISTIC_REGRESSION_NO_SINGLE_CHOICE", LOGISTIC_REGRESSION_NO_SINGLE_CHOICE, "A row of several items doesn't have exactly one label of 1."},

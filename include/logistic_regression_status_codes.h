@@ -43,7 +43,8 @@ enum logistic_regression_status {
   LOGISTIC_REGRESSION_NO_MEMORY = 2,
 
   /**
-   * The model or its rows would need more memory than a size can say.
+   * The model or its rows would need a larger array than there can be: it has PTRDIFF_MAX bytes at
+   * most. A count that went below 0 is one of these.
    */
   LOGISTIC_REGRESSION_TOO_LARGE = 3,
 
