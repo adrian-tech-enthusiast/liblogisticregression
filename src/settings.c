@@ -20,7 +20,6 @@
 
 #include <stdbool.h>
 #include <stddef.h>
-#include <stdint.h>
 #include <allocator_size.h>
 #include <num.h>
 #include "../include/logistic_regression.h"
@@ -65,7 +64,7 @@ static bool has_right_penalty(const struct logistic_regression_settings *setting
 }
 
 /**
- * Tell whether the arrays of a model, and one row of items, are small enough to have a size.
+ * Tell whether the arrays of a model, and one row of items, are small enough to exist.
  *
  * @param const struct logistic_regression_settings *settings
  *   The settings.
@@ -76,8 +75,7 @@ static bool has_right_penalty(const struct logistic_regression_settings *setting
 static bool can_have_size(const struct logistic_regression_settings *settings) {
   size_t hessian_count = allocator_size_multiply(settings->weight_count, settings->weight_count);
   size_t row_count = allocator_size_multiply(settings->weight_count, settings->items_per_row);
-  size_t largest_count = SIZE_MAX / sizeof(double);
-  return hessian_count <= largest_count && row_count <= largest_count;
+  return allocator_is_possible(hessian_count, sizeof(double)) && allocator_is_possible(row_count, sizeof(double));
 }
 
 /** {@inheritdoc} */

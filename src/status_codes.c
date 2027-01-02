@@ -30,7 +30,7 @@ const char* logistic_regression_status_text(enum logistic_regression_status stat
     case LOGISTIC_REGRESSION_NO_MEMORY:
       return "There is not enough memory.";
     case LOGISTIC_REGRESSION_TOO_LARGE:
-      return "The model or its rows need more memory than a size can say.";
+      return "A count is too large: no array can have all the numbers of the model or of its rows.";
     case LOGISTIC_REGRESSION_NOT_FINITE:
       return "An item or a weight is NaN or infinite.";
     case LOGISTIC_REGRESSION_BAD_LABEL:

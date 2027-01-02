@@ -1,7 +1,7 @@
 # The libraries this one needs, in dependency order: name, tag, and public or private. libnum,
 # libactivation and libloss only give functions of their headers.
 libnum v2.2.0 public
-liballocator v4.2.2 public
+liballocator next public
 libactivation v4.0.1 public
 libloss v3.0.0 public
 libmatrixmath v5.1.2 public
