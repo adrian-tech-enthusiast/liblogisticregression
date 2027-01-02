@@ -38,7 +38,7 @@ enum logistic_regression_status {
   LOGISTIC_REGRESSION_BAD_ARGUMENT = 1,
 
   /**
-   * There is not enough memory for the model.
+   * There is not enough memory.
    */
   LOGISTIC_REGRESSION_NO_MEMORY = 2,
 

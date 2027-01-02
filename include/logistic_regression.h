@@ -49,6 +49,8 @@
  *   1e-10 promises only two digits of it.
  * - The fit finds the one best answer. When there is none, it refuses: nothing that looks like
  *   weights is left behind.
+ * - After a refusal, an array that the call should have written is NaN, and only a wrong call
+ *   (LOGISTIC_REGRESSION_BAD_ARGUMENT) leaves it as it was.
  *
  * The loss, the gradient and the Hessian of several items are formulas 18, 19 and 20 of McFadden,
  * divided by the number of rows, and the probabilities are his formula 16. The fit is Newton's
@@ -260,7 +262,8 @@ enum logistic_regression_status logistic_regression_create(const struct logistic
  * Free a model, and set the pointer of the program to NULL.
  *
  * @param struct logistic_regression **model
- *   The address of the pointer. NULL is no mistake, and neither is a pointer that is NULL.
+ *   The address of the pointer. NULL is allowed, and so is a pointer that is NULL: nothing happens
+ *   then.
  */
 void logistic_regression_destroy(struct logistic_regression **model);
 
