@@ -22,6 +22,7 @@
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
+#include <string.h>
 #include <num.h>
 #include <test.h>
 #include "../include/logistic_regression.h"
@@ -449,6 +450,93 @@ static size_t check_missing_arguments(void) {
 }
 
 /**
+ * Move the rows of a test, so that there is room for a gradient in front of the items, and in front
+ * of the labels.
+ *
+ * @param struct test_rows *room
+ *   The room of the rows. Receives 7 for each number in front of them.
+ * @param struct logistic_regression_rows *rows
+ *   The rows. They point to the new places then.
+ * @param size_t label_count
+ *   How many labels they have.
+ */
+static void make_room_in_front(struct test_rows *room, struct logistic_regression_rows *rows, size_t label_count) {
+  memmove(&room->items[WEIGHT_COUNT], room->items, label_count * WEIGHT_COUNT * sizeof(room->items[0]));
+  memmove(&room->labels[WEIGHT_COUNT], room->labels, label_count * sizeof(room->labels[0]));
+  num_fill(7.0, room->items, WEIGHT_COUNT);
+  num_fill(7.0, room->labels, WEIGHT_COUNT);
+  rows->items = &room->items[WEIGHT_COUNT];
+  rows->labels = &room->labels[WEIGHT_COUNT];
+}
+
+/**
+ * Check that a gradient isn't written over the rows that it needs, wherever it shares a number with
+ * them, and that it may stand right before them and right behind them.
+ *
+ * @return size_t
+ *   How many checks failed.
+ */
+static size_t check_shared_gradient(void) {
+  struct test_rows room;
+  struct logistic_regression_rows rows;
+  struct logistic_regression *model = create_fitted(LOGISTIC_REGRESSION_ONE_OF_SEVERAL, &room, &rows);
+  size_t label_count = ROW_COUNT * ITEMS_PER_ROW;
+  make_room_in_front(&room, &rows, label_count);
+  const struct test_rows before = room;
+
+  // The items and the labels begin at WEIGHT_COUNT. From 1 on, only the last number of a gradient
+  // is one of theirs, and from their last number on, only the first one.
+  size_t last_item = WEIGHT_COUNT + label_count * WEIGHT_COUNT - 1;
+  size_t last_label = WEIGHT_COUNT + label_count - 1;
+  double *const shared_places[] = {
+    &room.items[1], &room.items[WEIGHT_COUNT], &room.items[last_item], &room.labels[1], &room.labels[WEIGHT_COUNT], &room.labels[last_label],
+  };
+  size_t refused_count = 0;
+  for (size_t i = 0; i < sizeof(shared_places) / sizeof(shared_places[0]); i++) {
+    enum logistic_regression_status status = logistic_regression_calculate_gradient(model, &rows, shared_places[i]);
+    refused_count += (status == LOGISTIC_REGRESSION_BAD_ARGUMENT) ? 1 : 0;
+  }
+  size_t failure_count = unit_test_size("the gradients that share a number with the rows, and are refused", refused_count, sizeof(shared_places) / sizeof(shared_places[0]));
+  bool has_items = unit_test_are_same_numbers(room.items, before.items, last_item + 1);
+  bool has_labels = unit_test_are_same_numbers(room.labels, before.labels, last_label + 1);
+  failure_count += unit_test_report("the rows after these gradients", "are as they were", has_items && has_labels);
+
+  double gradient[WEIGHT_COUNT] = {7.0, 7.0, 7.0};
+  enum logistic_regression_status apart = logistic_regression_calculate_gradient(model, &rows, gradient);
+  double *const free_places[] = {&room.items[0], &room.items[last_item + 1], &room.labels[0], &room.labels[last_label + 1]};
+  bool is_right = (apart == LOGISTIC_REGRESSION_OK);
+  for (size_t i = 0; i < sizeof(free_places) / sizeof(free_places[0]); i++) {
+    enum logistic_regression_status status = logistic_regression_calculate_gradient(model, &rows, free_places[i]);
+    is_right = is_right && status == LOGISTIC_REGRESSION_OK && unit_test_are_same_numbers(free_places[i], gradient, WEIGHT_COUNT);
+  }
+  logistic_regression_destroy(&model);
+  return failure_count + unit_test_report("a gradient right before or right behind the rows", "is the same as in an array of its own", is_right);
+}
+
+/**
+ * Check that a loss can take the place of a number that it needs.
+ *
+ * @return size_t
+ *   How many checks failed.
+ */
+static size_t check_loss_place(void) {
+  struct test_rows room;
+  struct logistic_regression_rows rows;
+  struct logistic_regression *model = create_fitted(LOGISTIC_REGRESSION_YES_OR_NO, &room, &rows);
+  const struct test_rows before = room;
+  double loss = 7.0;
+  enum logistic_regression_status apart = logistic_regression_calculate_loss(model, &rows, &loss);
+  enum logistic_regression_status in_items = logistic_regression_calculate_loss(model, &rows, &room.items[1]);
+  double item_loss = room.items[1];
+  room = before;
+  enum logistic_regression_status in_labels = logistic_regression_calculate_loss(model, &rows, &room.labels[1]);
+  logistic_regression_destroy(&model);
+  bool is_right = (apart == LOGISTIC_REGRESSION_OK && in_items == LOGISTIC_REGRESSION_OK && in_labels == LOGISTIC_REGRESSION_OK);
+  bool is_same = unit_test_is_same_number(item_loss, loss) && unit_test_is_same_number(room.labels[1], loss);
+  return unit_test_report("a loss in the place of an item or a label", "is the same as in a place of its own", is_right && is_same);
+}
+
+/**
  * Check a model that nothing has fitted.
  *
  * @return size_t
@@ -586,6 +674,8 @@ size_t run_refusal_unit_tests(void) {
   failure_count += check_missing_rows();
   failure_count += check_largest_counts();
   failure_count += check_missing_arguments();
+  failure_count += check_shared_gradient();
+  failure_count += check_loss_place();
   failure_count += check_new_model();
   failure_count += check_wrong_weights();
   failure_count += check_large_scores(LOGISTIC_REGRESSION_YES_OR_NO, "scores of a yes or no that aren't numbers");

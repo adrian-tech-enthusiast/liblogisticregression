@@ -19,8 +19,11 @@
  */
 
 #include <math.h>
+#include <stdbool.h>
 #include <stddef.h>
 #include <activation.h>
+#include <allocator_overlap.h>
+#include <allocator_size.h>
 #include <loss.h>
 #include <matrixmath_rows.h>
 #include <num.h>
@@ -266,12 +269,45 @@ static enum logistic_regression_status check_question(const struct logistic_regr
   return model->has_weights ? LOGISTIC_REGRESSION_OK : LOGISTIC_REGRESSION_NO_WEIGHTS;
 }
 
-/** {@inheritdoc} */
-enum logistic_regression_status logistic_regression_calculate_loss(struct logistic_regression *model, const struct logistic_regression_rows *rows, double *loss_out) {
-  if (loss_out == NULL) {
-    return LOGISTIC_REGRESSION_BAD_ARGUMENT;
-  }
-  *loss_out = (double)NAN;
+/**
+ * Tell whether the place for a gradient shares no memory with the rows.
+ *
+ * @param const struct logistic_regression *model
+ *   The model.
+ * @param const struct logistic_regression_rows *rows
+ *   The rows of the program, which fit into the memory.
+ * @param const double *gradient
+ *   The place.
+ *
+ * @return bool
+ *   True when it shares none.
+ */
+static bool is_gradient_apart(const struct logistic_regression *model, const struct logistic_regression_rows *rows, const double *gradient) {
+  size_t weight_count = model->settings.weight_count;
+  size_t label_count = allocator_size_multiply(rows->row_count, model->settings.items_per_row);
+  size_t value_count = allocator_size_multiply(label_count, weight_count);
+  const struct allocator_block blocks[] = {
+    allocator_read_doubles(rows->items, value_count),
+    allocator_read_doubles(rows->labels, label_count),
+    allocator_written_doubles(gradient, weight_count),
+  };
+  return allocator_are_apart(blocks, sizeof(blocks) / sizeof(blocks[0]));
+}
+
+/**
+ * Calculate the loss of the model's own weights.
+ *
+ * @param struct logistic_regression *model
+ *   The model, or NULL.
+ * @param const struct logistic_regression_rows *rows
+ *   The rows of the program.
+ * @param double *loss_out
+ *   Receives the loss. After a refusal it is as it was.
+ *
+ * @return enum logistic_regression_status
+ *   What logistic_regression_calculate_loss() says.
+ */
+static enum logistic_regression_status calculate_own_loss(struct logistic_regression *model, const struct logistic_regression_rows *rows, double *loss_out) {
   if (model == NULL) {
     return LOGISTIC_REGRESSION_BAD_ARGUMENT;
   }
@@ -288,13 +324,30 @@ enum logistic_regression_status logistic_regression_calculate_loss(struct logist
 }
 
 /** {@inheritdoc} */
+enum logistic_regression_status logistic_regression_calculate_loss(struct logistic_regression *model, const struct logistic_regression_rows *rows, double *loss_out) {
+  if (loss_out == NULL) {
+    return LOGISTIC_REGRESSION_BAD_ARGUMENT;
+  }
+  double loss = (double)NAN;
+  enum logistic_regression_status status = calculate_own_loss(model, rows, &loss);
+
+  // The place may be one of the numbers of the rows, so nothing is written before they are read.
+  *loss_out = loss;
+  return status;
+}
+
+/** {@inheritdoc} */
 enum logistic_regression_status logistic_regression_calculate_gradient(struct logistic_regression *model, const struct logistic_regression_rows *rows, double *gradient_out) {
   if (model == NULL || gradient_out == NULL) {
     return LOGISTIC_REGRESSION_BAD_ARGUMENT;
   }
+  enum logistic_regression_status status = check_question(model, rows);
+  bool has_rows = (status != LOGISTIC_REGRESSION_BAD_ARGUMENT && status != LOGISTIC_REGRESSION_TOO_LARGE);
+  if (has_rows && !is_gradient_apart(model, rows, gradient_out)) {
+    return LOGISTIC_REGRESSION_BAD_ARGUMENT;
+  }
   size_t weight_count = model->settings.weight_count;
   num_fill((double)NAN, gradient_out, weight_count);
-  enum logistic_regression_status status = check_question(model, rows);
   if (status != LOGISTIC_REGRESSION_OK) {
     return status;
   }

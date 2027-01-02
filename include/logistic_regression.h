@@ -338,7 +338,8 @@ enum logistic_regression_status logistic_regression_set_weights(struct logistic_
  * @param const struct logistic_regression_rows *rows
  *   The rows.
  * @param double *loss_out
- *   Receives the loss in nats, or NaN after a refusal.
+ *   Receives the loss in nats, or NaN after a refusal. It may be one of the numbers of the rows,
+ *   because it is written last.
  *
  * @return enum logistic_regression_status
  *   LOGISTIC_REGRESSION_OK, LOGISTIC_REGRESSION_NO_WEIGHTS, LOGISTIC_REGRESSION_OUT_OF_RANGE, or
@@ -354,7 +355,8 @@ enum logistic_regression_status logistic_regression_calculate_loss(struct logist
  * @param const struct logistic_regression_rows *rows
  *   The rows.
  * @param double *gradient_out
- *   Receives weight_count numbers, or NaN for each one after a refusal.
+ *   Receives weight_count numbers, or NaN for each one after a refusal. It shares no memory with
+ *   the rows: such a call is refused with LOGISTIC_REGRESSION_BAD_ARGUMENT, and writes nothing.
  *
  * @return enum logistic_regression_status
  *   The same answers as logistic_regression_calculate_loss().

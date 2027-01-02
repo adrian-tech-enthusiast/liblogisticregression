@@ -301,7 +301,7 @@ answer, and `logistic_regression_status_text()`, which gives the sentence for on
 | Status | When |
 |---|---|
 | `LOGISTIC_REGRESSION_OK` | it worked |
-| `LOGISTIC_REGRESSION_BAD_ARGUMENT` | a pointer is `NULL`, a count is 0, the settings don't fit together, or the probabilities would overwrite the items |
+| `LOGISTIC_REGRESSION_BAD_ARGUMENT` | a pointer is `NULL`, a count is 0, the settings don't fit together, or a place for an answer shares memory with the rows |
 | `LOGISTIC_REGRESSION_NO_MEMORY` | there is not enough memory for the model |
 | `LOGISTIC_REGRESSION_TOO_LARGE` | the model or its rows would need more memory than a size can say |
 | `LOGISTIC_REGRESSION_NOT_FINITE` | an item or a weight that you gave is NaN or infinite |
